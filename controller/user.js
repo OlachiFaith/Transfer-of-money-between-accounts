@@ -6,7 +6,7 @@ const jwt = require('jsonwebtoken');
 
 exports.register = async (req, res, next) => {
     try {
-       const {fullName, emailAddress, password, confirmPassword, pin} = req.body;
+       const {fullName, emailAddress, password, confirmPassword } = req.body;
        
        const existingEmail = await userModel.findOne({emailAddress: emailAddress.toLowerCase()});
        if(existingEmail) {
@@ -16,12 +16,6 @@ exports.register = async (req, res, next) => {
         })
        }
 
-       if(pin.length > 4) {
-        return next({
-            message: `Pin must be 4 digits`,
-            statusCode: 400
-        })
-       }
 
        if(password !== confirmPassword) {
         return next({
@@ -43,8 +37,7 @@ exports.register = async (req, res, next) => {
         accountName: fullName,
         accountNumber: Math.floor(Math.random()*1E10),
         accountType: 'savings',
-        userId: user._id,
-        pin: pin
+        userId: user._id
        })
 
        const data = {
@@ -124,13 +117,11 @@ exports.createAccount = async (req, res, next) => {
         }
         // console.log(req.protocol);
         const accountType = req.body.accountType || 'savings';
-        const pin = req.body.pin;
         const accData = await accountModel.create({
             userId: user._id,
             accountName: user.fullName,
             accountNumber: Math.floor(Math.random()*1E10),
-            accountType: accountType,
-            pin: pin
+            accountType: accountType
         });
         if(pin.length > 4) {
             return next({
@@ -187,10 +178,53 @@ exports.totalBalance =async (req, res, next) => {
     }
 };
 
+exports.createPin = async (req, res, next) => {
+    try {
+        const { id } = req.user;
+        const user = await userModel.findById(id);
+
+        if (!user) {
+            return next({
+                message: `user with ${id} not found`,
+                statusCode: 404
+            })
+        }
+
+        const { pin } = req.body;
+
+        if (pin.length > 4) {
+            return next({
+                message: `Pin must be 4 digits`,
+                statusCode: 400
+            })
+        }
+
+        const salt = await bcrypt.genSalt(10);
+       const hashedPin = await bcrypt.hash(pin, salt);
+
+        const setpin = {
+            pin : hashedPin
+        }
+
+        const updatePin = await accountModel.findOneAndUpdate({userId: id}, setpin, {new: true});
+
+        res.status(200).json({
+            message: 'pin set succesfully'
+        })
+    } catch (error) {
+        next({
+            message: error.message,
+            statusCode: 500
+        })
+    }
+}
+
 exports.transferFunds = async (req, res, next) => {
     try {
         const { id } = req.user;
-        const { sendersAccountNumber, recipientAccountNumber, amount, pin } = req.body;
+        const acccountId = req.params.id;
+
+        const { sendersAccountNumber, recipientAccountNumber, amount, pin, memo } = req.body;
         const sender = await userModel.findById(id);
         if(!sender) {
             return next({
@@ -198,7 +232,7 @@ exports.transferFunds = async (req, res, next) => {
                 statusCode: 404
             })
         }
-        const senderAccount = await accountModel.findOne({ accountNumber: sendersAccountNumber });
+        const senderAccount = await accountModel.findOne({ $or: [{ accountNumber: sendersAccountNumber }, { _id: acccountId }] });
         if (!senderAccount) {
             return next({
                 message: `Sender account does not exist`,
@@ -207,13 +241,6 @@ exports.transferFunds = async (req, res, next) => {
         }
         const recipientAccount = await accountModel.findOne({ accountNumber: recipientAccountNumber});
 
-        if (senderAccount.lockUntil && senderAccount.lockUntil > Date.now()) {
-            return next({
-                message: `Account locked until ${senderAccount.lockUntil}`,
-                statusCode: 403
-            })
-        }
-
         // console.log(recipientAccount);
         if (!recipientAccount) {
             return next({
@@ -221,21 +248,26 @@ exports.transferFunds = async (req, res, next) => {
                 statusCode: 404
             })
         }
-        if (amount > senderAccount.balance) {
+
+        if(senderAccount.pin === undefined) {
             return next({
-                message: `Insufficient funds`,
+                message: `Please set a transfer pin to continue`,
                 statusCode: 400
             })
         }
-        if (senderAccount.pin !== pin) {
-            senderAccount.transferAttempts += 1;
-            if (senderAccount.transferAttempts >= 5) {
-                senderAccount.lockUntil = new Date(Date.now() + 30 * 60 * 1000);
-                senderAccount.transferAttempts = 0;
-            }
-            await senderAccount.save();
+
+        const pinMatch = await bcrypt.compare(pin, senderAccount.pin);
+
+        if (!pinMatch) {
             return next({
                 message: `Invalid pin`,
+                statusCode: 400
+            })
+        }
+
+        if (amount > senderAccount.balance) {
+            return next({
+                message: `Insufficient funds`,
                 statusCode: 400
             })
         }
@@ -246,12 +278,14 @@ exports.transferFunds = async (req, res, next) => {
         await transactionHistoryModel.create({
         accountId: senderAccount._id,
         debit: amount,
-        credit: 0
+        credit: 0,
+        memo: memo || `Transfer to account ${recipientAccount.accountNumber}`
         });
         await transactionHistoryModel.create({
         accountId: recipientAccount._id,
         credit: amount,
-        debit: 0
+        debit: 0,
+        memo: memo || `Transfer from account ${senderAccount.accountNumber}`
         });
         await senderAccount.save();
         await recipientAccount.save();
@@ -264,5 +298,29 @@ exports.transferFunds = async (req, res, next) => {
                 message: error.message,
                 statusCode: 500
             })
+    }
+};
+
+exports.getAllAccounts = async (req, res, next) => {
+    try {
+        const { id } = req.user;
+        const user = await userModel.findById(id);
+        if(!user) {
+            return next({
+                message: `User does not exist`,
+                statusCode: 404
+            })
+        }
+        console.log(id);
+        const accounts = await accountModel.find({userId: id}).select('accountNumber accountType _id');
+        res.status(200).json({
+            message: 'Accounts retrieved successfully',
+            data: accounts
+        });
+    } catch (error) {
+        next({
+            message: error.message,
+            statusCode: 500
+        })
     }
 }

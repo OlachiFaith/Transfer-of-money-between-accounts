@@ -1,4 +1,4 @@
-const { register, login, createAccount, addFunds, totalBalance, transferFunds } = require("../controller/user");
+const { register, login, createAccount, addFunds, totalBalance, transferFunds, getAllAccounts, createPin } = require("../controller/user");
 const { authenticate } = require("../middleware/auth");
 const rateLimiter = require("../middleware/rateLimiter");
 const router = require('express').Router();
@@ -230,6 +230,69 @@ router.put('/totalBalance', authenticate, totalBalance);
  *                   example: Funds transferred successfully
  */
 
-router.put('/transferFunds', authenticate, transferFunds);
+router.put('/transferFunds/:id', authenticate, transferFunds);
+
+/** 
+ * @swagger
+ * /api/v1/user/allAccounts:
+ *   get:
+ *     tags:
+ *      - User
+ *     summary: Get All User Accounts
+ *     description: Retrieve all accounts for the authenticated user
+ *     security:
+ *      - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Accounts retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   description: A success message
+ *                   example: Accounts retrieved successfully
+ */
+
+router.get('/allAccounts', authenticate, getAllAccounts);
+
+/** 
+ * @swagger
+ * /api/v1/user/pin:
+ *   post:
+ *     tags:
+ *      - User
+ *     summary: Create Transfer Pin
+ *     description: Create a transfer pin for the authenticated user
+ *     security:
+ *      - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               pin:
+ *                 type: string
+ *                 description: The transfer pin for the user
+ *                 example: 1234
+ *     responses:
+ *       200:
+ *         description: Pin created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   description: A success message
+ *                   example: Pin created successfully
+ */
+
+router.post('/pin', authenticate, createPin);
 
 module.exports = router

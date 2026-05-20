@@ -2,10 +2,12 @@ const mongoose = require("mongoose");
 
 const accountSchema = new mongoose.Schema({
     userId: {
-        type: mongoose.Schema.Types.ObjectId
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'user'
     },
    accountId: {
-        type: mongoose.Schema.Types.ObjectId
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'account'
     },
     accountName: {
         type: String,
@@ -17,7 +19,6 @@ const accountSchema = new mongoose.Schema({
     },
     pin: {
         type: String,
-        required: true
     },
     accountType:{
         type: String,
@@ -27,6 +28,10 @@ const accountSchema = new mongoose.Schema({
     balance: {
         type: Number,
         default: 12000
+    },
+    memo: {
+        type: String,
+        default: ''
     },
     isBlocked: {
         type: Boolean,
