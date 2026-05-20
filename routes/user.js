@@ -191,6 +191,14 @@ router.put('/totalBalance', authenticate, totalBalance);
  *      - User
  *     summary: Transfer Funds
  *     description: Transfer funds from one user's account to another
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The Account ID
+ *         schema:
+ *           type: string
+ *           example: 69f6fc59f069dce732d54a15
  *     security:
  *      - bearerAuth: []
  *     requestBody:
@@ -200,10 +208,6 @@ router.put('/totalBalance', authenticate, totalBalance);
  *           schema:
  *             type: object
  *             properties:
- *               sendersAccountNumber:
- *                 type: string
- *                 description: The account number of the user transferring funds
- *                 example: 1234567890
  *               recipientAccountNumber:
  *                 type: string
  *                 description: The account number of the user receiving funds
