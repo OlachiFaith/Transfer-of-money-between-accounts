@@ -1,5 +1,6 @@
 const { register, login, createAccount, addFunds, totalBalance, transferFunds } = require("../controller/user");
 const { authenticate } = require("../middleware/auth");
+const rateLimiter = require("../middleware/rateLimiter");
 const router = require('express').Router();
 
 /** 
@@ -98,7 +99,7 @@ router.post('/register', register);
  *                   example: User logged in successfully
  */
 
-router.post('/login', login);
+router.post('/login', rateLimiter, login);
 
 /** 
  * @swagger

@@ -11,7 +11,7 @@ const app = express();
 // app.use(cors({origin: 'http://localhost:4070'}))
 app.use(cors({origin: '*'}));
 app.use(express.json());
-app.use(rateLimiter);
+// app.use(rateLimiter);
 app.use('/api/v1/user', userRouter);
 
 const swaggerDefinition = {
@@ -31,7 +31,11 @@ const swaggerDefinition = {
  },
  servers: [
    {
-     url: 'http://transfers-across-accounts.vercel.app',
+     url: 'https://transfers-across-accounts.vercel.app',
+     description: 'Production server',
+   },
+   {
+     url: 'http://localhost:4070',
      description: 'Development server',
    },
  ],
