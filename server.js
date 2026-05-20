@@ -31,7 +31,7 @@ const swaggerDefinition = {
  },
  servers: [
    {
-     url: 'https://transfers-across-accounts.vercel.app',
+     url: 'https://transfer-of-money-between-accounts-1.onrender.com',
      description: 'Production server',
    },
    {

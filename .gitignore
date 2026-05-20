@@ -1,2 +1,10 @@
 .env
 node_modules
+
+echo "# Transfer-of-money-between-accounts" >> README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/OlachiFaith/Transfer-of-money-between-accounts.git
+git push -u origin main
