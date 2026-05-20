@@ -123,11 +123,6 @@ exports.createAccount = async (req, res, next) => {
             accountNumber: Math.floor(Math.random()*1E10),
             accountType: accountType
         });
-        if(pin.length > 4) {
-            return next({
-                message: `Pin must be 4 digits`,
-            })
-        }
         await accData.save();
 
         res.status(201).json({

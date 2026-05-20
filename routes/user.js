@@ -41,13 +41,9 @@ const router = require('express').Router();
  *                 type: string
  *                 description: The User's Confirm Password
  *                 example: password123
- *               pin:
- *                 type: number
- *                 decription: The User's Transfer Pin
- *                 example: 1234
  *     responses:
  *       201:
- *         description: User registered succesfully
+ *         description: User created succesfully
  *         content:
  *           application/json:
  *             schema:
@@ -56,7 +52,18 @@ const router = require('express').Router();
  *                 message:
  *                   type: string
  *                   description: A success message
- *                   example: User registered successfully
+ *                   example: User created successfully
+ *       400:
+ *          description: Bad request
+ *          content:
+ *            application/json:
+ *              schema:
+ *                type: object
+ *                properties:
+ *                  message:
+ *                    type: string
+ *                    description: An error message
+ *                    example: User already exists
  */
 
 
@@ -87,7 +94,7 @@ router.post('/register', register);
  *                 example: password123
  *     responses:
  *       200:
- *         description: User logged in successfully
+ *         description: Login successful
  *         content:
  *           application/json:
  *             schema:
@@ -96,7 +103,18 @@ router.post('/register', register);
  *                 message:
  *                   type: string
  *                   description: A success message
- *                   example: User logged in successfully
+ *                   example: Login successful
+ *       400:
+ *        description: Bad request
+ *        content:
+ *          application/json:
+ *            schema:
+ *              type: object
+ *              properties:
+ *                message:
+ *                  type: string
+ *                  description: An error message
+ *                  example: Invalid credentials
  */
 
 router.post('/login', rateLimiter, login);
@@ -126,10 +144,6 @@ router.post('/login', rateLimiter, login);
  *                 type: string
  *                 description: The User's Account Type (savings or current)
  *                 example: savings 
- *               pin:
- *                 type: number
- *                 description: The User's Transfer Pin
- *                 example: 1234
  *     responses:
  *       200:
  *         description: Account created successfully
@@ -142,6 +156,17 @@ router.post('/login', rateLimiter, login);
  *                   type: string
  *                   description: A success message
  *                   example: Account created successfully
+ *       400:
+ *         description: Bad request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                message:
+ *                  type: string
+ *                  description: An error message
+ *                  example: Invalid account details
  */
 
 router.put('/account', authenticate, createAccount);
@@ -169,7 +194,7 @@ router.put('/account', authenticate, createAccount);
  *                 example: 1000
  *     responses:
  *       200:
- *         description: Total balance updated successfully
+ *         description: Total funds retrieved successfully
  *         content:
  *           application/json:
  *             schema:
@@ -178,7 +203,18 @@ router.put('/account', authenticate, createAccount);
  *                 message:
  *                   type: string
  *                   description: A success message
- *                   example: Total balance updated successfully
+ *                   example: Total funds retrieved successfully
+ *       400:
+ *         description: Bad request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   description: An error message
+ *                   example: User not found
  */
 
 router.put('/totalBalance', authenticate, totalBalance);
@@ -217,7 +253,7 @@ router.put('/totalBalance', authenticate, totalBalance);
  *                 description: The amount to transfer
  *                 example: 1000
  *               pin:
- *                 type: number
+ *                 type: string
  *                 description: The transfer pin of the sender's account
  *                 example: 1234
  *     responses:
@@ -232,6 +268,17 @@ router.put('/totalBalance', authenticate, totalBalance);
  *                   type: string
  *                   description: A success message
  *                   example: Funds transferred successfully
+ *       400:
+ *         description: Bad request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   description: An error message
+ *                   example: Invalid pin
  */
 
 router.put('/transferFunds/:id', authenticate, transferFunds);
@@ -258,6 +305,17 @@ router.put('/transferFunds/:id', authenticate, transferFunds);
  *                   type: string
  *                   description: A success message
  *                   example: Accounts retrieved successfully
+ *       400:
+ *         description: Bad request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   description: An error message
+ *                   example: User not found
  */
 
 router.get('/allAccounts', authenticate, getAllAccounts);
@@ -295,6 +353,17 @@ router.get('/allAccounts', authenticate, getAllAccounts);
  *                   type: string
  *                   description: A success message
  *                   example: Pin created successfully
+ *       400:
+ *         description: Bad request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   description: An error message
+ *                   example: User not found
  */
 
 router.post('/pin', authenticate, createPin);
