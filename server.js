@@ -31,7 +31,7 @@ const swaggerDefinition = {
  },
  servers: [
    {
-     url: 'http://localhost:4070',
+     url: 'http://transfers-across-accounts.vercel.app',
      description: 'Development server',
    },
  ],
