@@ -1,4 +1,4 @@
-const { register, login, createAccount, addFunds, totalBalance, transferFunds, getAllAccounts, createPin } = require("../controller/user");
+const { register, login, createAccount, addFunds, totalBalance, transferFunds, getAllAccounts, createPin, getAllUsers, getUser } = require("../controller/user");
 const { authenticate } = require("../middleware/auth");
 const rateLimiter = require("../middleware/rateLimiter");
 const router = require('express').Router();
@@ -100,6 +100,13 @@ router.post('/register', register);
  *             schema:
  *               type: object
  *               properties:
+ *                 token:
+ *                   type: string
+ *                   description: The authentication token
+ *                   example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZjZmYzU5ZjA2OWRjZTczMmQ1NGE1IiwiaWF0IjoxNjg4ODk3MDQ4LCJleHAiOjE2ODg5ODM0NDh9.7s8n8vKj8lXoVqj3mLh7s9vPz5u6w9x2y1z0a1b2c3d4e5f6g7h8i9j0k
+ *                 user:
+ *                   type: object
+ *                   description: The authenticated user's details
  *                 message:
  *                   type: string
  *                   description: A success message
@@ -367,5 +374,97 @@ router.get('/allAccounts', authenticate, getAllAccounts);
  */
 
 router.post('/pin', authenticate, createPin);
+
+/**
+ * @swagger
+ * /api/v1/user/getAllUsers:
+ *   get:
+ *     summary: All Users
+ *     description: Get all users in the database
+ *     tags:
+ *       - User
+ *     responses:
+ *       200:
+ *         description: List of users
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/User'
+ *       400:
+ *         description: Bad request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   description: An error message
+ *                   example: User not found
+ */
+
+router.get('/allUsers', getAllUsers);
+
+/** 
+ * @swagger
+ * /api/v1/user/user/{id}:
+ *   get:
+ *     tags:
+ *      - User
+ *     summary: Get One User
+ *     description: Retrieve one user from the database
+ *     security:
+ *      - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: User retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 id:
+ *                   type: string
+ *                   description: The User's ID
+ *                   example: 69f6fc59f069dce732d54a15
+ *                 fullName:
+ *                   type: string
+ *                   description: The User's full name
+ *                   example: John Doe
+ *                 emailAddress:
+ *                   type: string
+ *                   description: The User's email address
+ *                   example: john.doe@example.com
+ *                 isBlocked:
+ *                   type: boolean
+ *                   description: Whether the user is blocked or not
+ *                   example: false
+ *                 loginAttempts:
+ *                   type: number
+ *                   description: The number of login attempts for the user
+ *                   example: 0
+ *                 message:
+ *                   type: string
+ *                   description: A success message
+ *                   example: User retrieved successfully
+ *       400:
+ *         description: Bad request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   description: An error message
+ *                   example: User not found
+ */
+
+router.get('/user/:id', getUser);
 
 module.exports = router

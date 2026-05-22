@@ -95,7 +95,8 @@ exports.login = async (req, res, next) => {
 
         res.status(200).json({
             message: 'Login successful',
-            token
+            token,
+            user
         })
     } catch (error) {
          next({
@@ -104,6 +105,47 @@ exports.login = async (req, res, next) => {
             })
     }
 };
+
+exports.getAllUsers = async (req, res, next) => {
+    try {
+        const users = await userModel.find().select('-password');
+
+        res.status(200).json({
+            message: 'Users retrieved successfully',
+            data: users
+        })
+
+    } catch (error) {
+      next({
+        message: error.message,
+        statusCode: 500
+      })  
+    }
+};
+
+exports.getUser = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const user = await userModel.findById(id).select('-password');
+
+        if (!user) {
+            return next({
+                message: `User with ID ${id} not found`,
+                statusCode: 404
+            })
+        }
+
+        res.status(200).json({
+            message: 'User retrieved successfully',
+            data: user
+        })
+    } catch (error) {
+        next({
+            message: error.message,
+            statusCode: 500
+        })
+    }
+}
 
 exports.createAccount = async (req, res, next) => {
     try {
