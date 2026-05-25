@@ -181,11 +181,11 @@ router.put('/account', authenticate, createAccount);
 /** 
  * @swagger
  * /api/v1/user/totalBalance:
- *   put:
+ *   get:
  *     tags:
  *      - User
- *     summary: Update User Total Balance
- *     description: Update the total balance for the authenticated user
+ *     summary: Get User Total Balance
+ *     description: Retrieve the total balance for the authenticated user
  *     security:
  *      - bearerAuth: []
  *     requestBody:
@@ -224,7 +224,7 @@ router.put('/account', authenticate, createAccount);
  *                   example: User not found
  */
 
-router.put('/totalBalance', authenticate, totalBalance);
+router.get('/totalBalance', authenticate, totalBalance);
 
 /** 
  * @swagger
